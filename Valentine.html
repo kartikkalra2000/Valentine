@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will You Be My Valentine?</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 40px 32px 48px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    h1 { font-size: 2.2rem; margin-bottom: 12px; }
+    p { font-size: 1.05rem; line-height: 1.6; margin-bottom: 28px; }
+
+    .buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .yes {
+      background: #ffffff;
+      color: #ff4d6d;
+      box-shadow: 0 10px 20px rgba(255, 77, 109, 0.4);
+    }
+
+    .no { background: rgba(255, 255, 255, 0.3); color: #fff; }
+
+    .message { margin-top: 24px; font-size: 1.2rem; font-weight: 600; display: none; }
+
+    /* Progress bar */
+    .progress {
+      margin: 20px 0;
+      background: rgba(255,255,255,0.25);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      transition: width 0.4s ease;
+    }
+
+    .hearts { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .heart { position: absolute; bottom: -20px; font-size: 20px; animation: floatUp 6s linear infinite; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      10% { opacity: 0.9; }
+      100% { transform: translateY(-110vh) scale(1.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts"></div>
+
+  <div class="card">
+    <h1>Hey Savvu ❤️</h1>
+    <p>Every day with you feels a little brighter, a little warmer, and a lot happier (scientifically proven 😌).</p>
+
+    <h1>Savvu, will you be my Valentine? 💌</h1>
+
+    <div class="buttons" id="startButtons">
+      <button class="yes" onclick="sayYes()">Yes 💖</button>
+      <button class="no" onclick="moveNo(this)">No 🙈</button>
+    </div>
+
+    <p style="font-size:0.95rem; opacity:0.9; margin-top:16px;">⚠️ Clicking “No” is currently under maintenance 😌</p>
+
+    <div class="message" id="message">
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+      <div id="q1">
+        Question 1 💌<br><br>
+        How are we starting our Valentine date?
+        <div style="margin-top:16px; display:flex; flex-direction:column; gap:12px;">
+          <button class="yes" onclick="nextQuestion(2)">🍽️ Dinner date</button>
+          <button class="yes" onclick="nextQuestion(2)">🍰 Dessert first</button>
+        </div>
+      </div>
+
+      <div id="q2" style="display:none;">
+        Question 2 💕<br><br>
+        What’s the vibe after that?
+        <div style="margin-top:16px; display:flex; flex-direction:column; gap:12px;">
+          <button class="yes" onclick="nextQuestion(3)">🎬 Cozy movie night</button>
+          <button class="yes" onclick="nextQuestion(3)">🌙 Long romantic walk</button>
+        </div>
+      </div>
+
+      <div id="q3" style="display:none;">
+        Final Question 🥰<br><br>
+        One last thing…
+        <div style="margin-top:16px; display:flex; flex-direction:column; gap:12px;">
+          <button class="yes" onclick="finishQuiz()">Us. Always. ❤️</button>
+        </div>
+      </div>
+
+      <div id="finalMessage" style="display:none; margin-top:20px;">
+        🥹💖 Perfect choices, Savvu.<br><br>
+        Screenshot this — our Valentine date is officially booked 💌<br><br>
+        Can’t wait to spend it with you ❤️
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function sayYes() {
+      document.getElementById('message').style.display = 'block';
+      document.getElementById('startButtons').style.display = 'none';
+      updateProgress(1);
+      launchHearts();
+    }
+
+    function nextQuestion(step) {
+      launchHearts();
+      if (step === 2) {
+        document.getElementById('q1').style.display = 'none';
+        document.getElementById('q2').style.display = 'block';
+        updateProgress(2);
+      }
+      if (step === 3) {
+        document.getElementById('q2').style.display = 'none';
+        document.getElementById('q3').style.display = 'block';
+        updateProgress(3);
+      }
+    }
+
+    function finishQuiz() {
+      document.getElementById('q3').style.display = 'none';
+      document.getElementById('finalMessage').style.display = 'block';
+      updateProgress(4);
+      launchHearts();
+    }
+
+    function updateProgress(step) {
+      const bar = document.getElementById('progressBar');
+      const percent = (step / 4) * 100;
+      bar.style.width = percent + '%';
+    }
+
+    function moveNo(btn) {
+      const x = Math.random() * 200 - 100;
+      const y = Math.random() * 200 - 100;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function launchHearts() {
+      const heartsContainer = document.getElementById('hearts');
+      for (let i = 0; i < 20; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = '❤️';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = 4 + Math.random() * 3 + 's';
+        heartsContainer.appendChild(heart);
+        setTimeout(() => heart.remove(), 7000);
+      }
+    }
+  </script>
+</body>
+</html>
